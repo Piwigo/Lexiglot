@@ -28,8 +28,6 @@ define('LEXIGLOT_PATH', './');
 define('IN_AJAX', 1);
 include(LEXIGLOT_PATH . 'include/common.inc.php');
 
-file_put_contents('/tmp/lexiglot_ajax.log', var_export($_POST, true), FILE_APPEND);
-
 if (!isset($_POST['action']))
 {
   close_ajax('error', 'Undefined action');
