@@ -15,3 +15,11 @@
 # Eclipse
 .settings
 .project
+
+# uploaded from the administration
+/flags/*.png
+/flags/*.jpg
+/flags/*.jpeg
+
+# working copies of the projects hosted on Git
+/git_repositories
