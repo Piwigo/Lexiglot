@@ -106,6 +106,15 @@ switch ($_POST['action'])
       close_ajax('error', 'Bad parameters');
     }
     
+    // same rule as in edit.php
+    if (
+      !is_translator($_POST['language'], $_POST['project'])
+      or ( is_default_language($_POST['language']) and !$conf['allow_edit_default'] )
+    )
+    {
+      close_ajax('error', 'You are not allowed to edit this translation');
+    }
+    
     $key = utf8_decode($_POST['row_name']);
     $text = utf8_decode($_POST['row_value']);
     clean_eol($text);
