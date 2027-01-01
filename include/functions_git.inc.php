@@ -44,9 +44,9 @@ function svn_commit($file, $message, $info)
   // && git status
   // 2>&1
 
-  $cmd = 'cd '.$project_dir;
-  $cmd.= ' && git add '.$language;
-  $cmd.= ' && git commit -m "'.str_replace('"',"'",$message).'"';
+  $cmd = 'cd '.escapeshellarg($project_dir);
+  $cmd.= ' && git add -- '.escapeshellarg($language);
+  $cmd.= ' && git commit -m '.escapeshellarg($message);
   $cmd.= ' && git pull --rebase';
   $cmd.= ' && git push';
   $cmd.= ' && git status';
@@ -116,13 +116,13 @@ function svn_checkout($server, $local, $info, $revision='HEAD')
   // && ln -s ./git_repositories/glowing_enigma2/language ./local/glowing_enigma2
   // 2>&1 
 
-  $cmd = 'git clone -n --depth=1 --filter=tree:0 '.$server.' '.$gitrepo_path;
-  $cmd.= ' && cd '.$gitrepo_path;
+  $cmd = 'git clone -n --depth=1 --filter=tree:0 -- '.escapeshellarg($server).' '.escapeshellarg($gitrepo_path);
+  $cmd.= ' && cd '.escapeshellarg($gitrepo_path);
   $cmd.= ' && git sparse-checkout set --no-cone language';
   $cmd.= ' && git checkout';
-  $cmd.= ' && cd '.$cwd;
-  $cmd.= ' && cd '.dirname($local);
-  $cmd.= ' && ln -s ../git_repositories/'.$checkout_dir.'/language '.$checkout_dir;
+  $cmd.= ' && cd '.escapeshellarg($cwd);
+  $cmd.= ' && cd '.escapeshellarg(dirname($local));
+  $cmd.= ' && ln -s '.escapeshellarg('../git_repositories/'.$checkout_dir.'/language').' '.escapeshellarg($checkout_dir);
   $cmd.= ' 2>&1';
   // echo $cmd;
   
@@ -156,7 +156,7 @@ function svn_update($local, $info, $revision='HEAD')
 
   // print_r($info);
 
-  $cmd = 'cd '.$local;
+  $cmd = 'cd '.escapeshellarg($local);
   $cmd.= ' && git pull --rebase';
   $cmd.= ' && git status';
   $cmd.= ' 2>&1';
@@ -219,7 +219,7 @@ function svn_add($file, $recursive=false)
  */
 function svn_mkdir($path, $recursive=true)
 {
-  $cmd = 'mkdir "'.$path.'" 2>&1';
+  $cmd = 'mkdir '.escapeshellarg($path).' 2>&1';
   exec($cmd, $out);
   return array('level'=>'success', 'msg'=>'simple mkdir');
 }

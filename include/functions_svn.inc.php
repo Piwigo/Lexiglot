@@ -33,7 +33,7 @@ function svn_commit($file, $message, $info)
 {
   global $conf;
 
-  exec($conf['svn_path'].' commit "'.$file.'" --message "'.str_replace('"',"'",$message).'" --username '.$info['svn_user'].' --password '.$info['svn_password'].' 2>&1', $out);
+  exec($conf['svn_path'].' commit "'.$file.'" --message '.escapeshellarg($message).' --username '.$info['svn_user'].' --password '.$info['svn_password'].' 2>&1', $out);
   
   if (($i = array_pos('Committed revision', $out)) !== false)
   {
