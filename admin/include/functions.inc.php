@@ -194,6 +194,25 @@ function escape_row_value($value)
 }
 
 /**
+ * check the syntax of a PHP code, without executing it
+ * @param string
+ * @return string|null error message, null if the syntax is valid
+ */
+function get_php_syntax_error($code)
+{
+  try
+  {
+    token_get_all($code, TOKEN_PARSE);
+  }
+  catch (ParseError $e)
+  {
+    return $e->getMessage().' on line '.$e->getLine();
+  }
+  
+  return null;
+}
+
+/**
  * search if the end of the line if the end of the row
  * @param string
  * @return bool

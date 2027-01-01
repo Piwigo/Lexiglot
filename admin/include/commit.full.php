@@ -230,8 +230,20 @@ foreach ($_ROWS as $commit_project => $project_content)
           }
         }
         
+        // never write (and then commit) a file with a syntax error
+        $file_new_content = implode($conf['eol'], $_FILE);
+        $syntax_error = get_php_syntax_error($file_new_content);
+        
+        if (null !== $syntax_error)
+        {
+          $file['done_rows'] = array();
+          $file['users'] = array();
+          $file['modified'] = false;
+          
+          array_push($file['errors'], 'Syntax error, file \''.$file['path'].'\' not updated: '.htmlspecialchars($syntax_error));
+        }
         // try to put the content in the file
-        if (!deep_file_put_contents($file['path'], implode($conf['eol'], $_FILE)))
+        else if (!deep_file_put_contents($file['path'], $file_new_content))
         {
           $file['done_rows'] = array();
           $file['users'] = array();
