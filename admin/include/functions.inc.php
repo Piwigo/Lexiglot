@@ -185,7 +185,7 @@ function upload_flag($file, $name)
  */
 function is_eor($line)
 {
-  return preg_match('#(\'|");(\s*)$#', $line);
+  return preg_match('#(\'|")\s*;(\s*)$#', $line);
 }
 
 /**
@@ -196,13 +196,20 @@ function is_eor($line)
  */
 function unset_to_eor(&$array, $i)
 {
-  global $conf;
-  
-  $temp_file = array_slice($array, $i);
-  $eor = $i + array_pos('#(\'|");(\s*)$#', $temp_file, false, true);
-  for ($l=$i+1; $l<=$eor; $l++) unset($array[$l]);
-  
-  unset($temp_file);
+  // $i is a key, not a position: keys are not contiguous anymore once rows
+  // have been deleted, so array_slice() would start at the wrong line
+  $to_delete = array();
+  foreach ($array as $l => $line)
+  {
+    if ($l < $i) continue;
+    if ($l > $i) $to_delete[] = $l;
+    
+    if (is_eor($line))
+    {
+      foreach ($to_delete as $d) unset($array[$d]);
+      return;
+    }
+  }
 }
 
 /**

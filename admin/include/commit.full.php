@@ -211,6 +211,13 @@ foreach ($_ROWS as $commit_project => $project_content)
             
               $i = array_pos($row['search'], $_FILE);
               
+              // row written differently in the file (other quotes...): without
+              // this check, the first line of the file (<?php) is deleted
+              if (false === $i)
+              {
+                continue;
+              }
+              
               // if the end of the line is not the end of the row, we search the end into lines bellow
               if (!is_eor($_FILE[$i]))
               {
