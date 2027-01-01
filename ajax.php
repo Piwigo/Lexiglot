@@ -33,7 +33,9 @@ if (!isset($_POST['action']))
   close_ajax('error', 'Undefined action');
 }
 
-if (!verify_ephemeral_key(@$_POST['key']))
+// the key never expires to save a row, like in the form of the same page:
+// translation can take a while!
+if (!verify_ephemeral_key(@$_POST['key'], '', 'save_row' != $_POST['action']))
 {
   close_ajax('error', 'Invalid/expired form key');
 }
@@ -70,22 +72,11 @@ if (isset($_POST['row_name']))
     close_ajax('error', 'Missing user input');
   }
 
-  $query = '
-SELECT
-    DISTINCT(row_name)
-  FROM '.ROWS_TABLE.'
-  WHERE project = "'.mres($_POST['project']).'"
-    AND file_name = "'.mres($_POST['file']).'"
-;';
-  $result = $db->query($query);
+  // the reference is the file in the default language: the database only knows
+  // the strings which have already been translated at least once
+  $reference_rows = load_language_file($_POST['project'], $conf['default_language'], $_POST['file']);
 
-  $row_names = array();
-  while ($entry = $result->fetch_assoc())
-  {
-    $row_names[$entry['row_name']] = 1;
-  }
-
-  if (!isset($row_names[ $_POST['row_name'] ]))
+  if (!isset($reference_rows[ utf8_decode($_POST['row_name']) ]))
   {
     close_ajax('error', 'Invalid user input: row_name');
   }

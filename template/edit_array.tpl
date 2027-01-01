@@ -247,6 +247,15 @@ $("a.expand").click(function() {
       }
       
       handlers--;
+    }).fail(function(xhr) {
+      // errors are sent with HTTP code 400, done() is not called
+      error_message = "An error occurred, string not saved";
+      try {
+        error_message = $.parseJSON(xhr.responseText).data;
+      }
+      catch (e) {}
+      
+      overlayMessage(error_message, "error", $trigger);
     });
     
     return false;
