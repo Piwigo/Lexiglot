@@ -44,7 +44,15 @@ DELETE FROM '.USER_PROJECTS_TABLE.'
     $db->query($query);
     
     // delete directory
-    @rrmdir($conf['local_dir'].$_GET['delete_project']);  
+    if (preg_match('/^git@/', $conf['all_projects'][ $_GET['delete_project'] ]['svn_url']))
+    {
+      @rrmdir($conf['local_dir'].'../git_repositories/'.$_GET['delete_project']);
+      @unlink($conf['local_dir'].$_GET['delete_project']);
+    }
+    else
+    {
+      @rrmdir($conf['local_dir'].$_GET['delete_project']);
+    }
       
     // delete from stats table
     $query = '
@@ -152,6 +160,9 @@ SELECT *
   if ( !count($page['errors']) and $old_values['svn_url'] != $row['svn_url'] )
   {
     rrmdir($conf['local_dir'].$row['id']);
+
+    include_once(LEXIGLOT_PATH . 'include/functions_git.inc.php');
+    // include_once(LEXIGLOT_PATH . 'include/functions_svn.inc.php');
     $svn_result = svn_checkout($row['svn_url'], $conf['local_dir'].$row['id'], $row);
     if ($svn_result['level'] == 'error')
     {
@@ -265,6 +276,8 @@ SELECT id
     }
     else
     {
+      include_once(LEXIGLOT_PATH . 'include/functions_git.inc.php');
+      // include_once(LEXIGLOT_PATH . 'include/functions_svn.inc.php');
       $svn_result = svn_checkout($_POST['svn_url'], $conf['local_dir'].$_POST['id'], $_POST);
       if ($svn_result['level'] == 'error')
       {
@@ -457,7 +470,14 @@ SELECT id, name
   WHERE type = "project"
 ;';
 $categories = hash_from_query($query, 'id');
-$categories_json = implode(',', array_map(create_function('$row', 'return \'{id: "\'.$row["id"].\'", name: "\'.$row["name"].\'"}\';'), $categories));
+
+$categories_json = implode(',', array_map(
+  fn($row) => json_encode(
+    array('id' => (string)$row['id'], 'name' => $row['name']),
+    JSON_HEX_TAG | JSON_HEX_AMP
+  ),
+  $categories
+));
 
 
 // +-----------------------------------------------------------------------+

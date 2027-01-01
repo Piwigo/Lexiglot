@@ -28,6 +28,7 @@ include(LEXIGLOT_PATH . 'include/common.inc.php');
 // +-----------------------------------------------------------------------+
 if ( !isset($_GET['language']) or !array_key_exists($_GET['language'], $conf['all_languages']) )
 {
+  http_response_code(404);
   array_push($page['errors'], 'Undefined or unknown language. <a href="'.get_home_url().'">Go Back</a>');
   $template->close('messages');
 }
@@ -70,13 +71,14 @@ if (isset($_POST['add_project']))
 {
   if ( $_POST['project'] == '-1' or !array_key_exists($_POST['project'], $conf['all_projects']) )
   {
+    http_response_code(404);
     array_push($page['errors'], 'Undefined or unknown project.');
   }
   else if ( !$conf['user_can_add_language'] or !is_translator($page['language'], $_POST['project']) )
   {
     array_push($page['errors'], 'You have no rights to add this project.');
   }
-  else if ( create_directory($conf['local_dir'].$_POST['project'].'/'.$page['language']) )
+  else if ( include_svn_or_git($conf['all_projects'][ $_POST['project'] ]) and create_directory($conf['local_dir'].$_POST['project'].'/'.$page['language']) )
   {
     redirect(get_url_string(array('language'=>$page['language'],'project'=>$_POST['project']), true, 'edit'));
   }

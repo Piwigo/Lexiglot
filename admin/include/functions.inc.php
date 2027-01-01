@@ -224,7 +224,7 @@ function deep_file_put_contents($filename, $data, $flags=0)
   }
   
   $out = file_put_contents($filename, $data, $flags);
-  chmod($filename, 0777);
+  chmod($filename, 0644);
   return $out;
 }
 

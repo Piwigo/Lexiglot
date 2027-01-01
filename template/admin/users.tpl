@@ -141,7 +141,7 @@
           <span style="display:none;">{$row.time}</span>{$row.date}
         </td>
         <td class="language">
-          {$row.my_languages_tooltip}
+          {$row.my_languages_tooltip|default:''}
         </td>
         <td class="status">
         {if $lex->is_admin()}

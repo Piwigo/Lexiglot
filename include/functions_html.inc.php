@@ -260,7 +260,7 @@ function htmlspecialchars_utf8($string)
 function send_mail($to, $subject, $content, $args = array(), $additional_infos=null)
 {
   global $conf, $db;
-  
+
   // check inputs
   if (empty($to) and empty($args['cc']) and empty($args['bcc']))
   {
@@ -313,7 +313,15 @@ function send_mail($to, $subject, $content, $args = array(), $additional_infos=n
   // content
   if ($args['content_format'] == 'text/plain')
   {
-    $content = htmlspecialchars($content);
+    if (!isset($args['do_htmlspecialchars']))
+    {
+      $args['do_htmlspecialchars'] = true;
+    }
+
+    if ($args['do_htmlspecialchars'])
+    {
+      $content = htmlspecialchars($content);
+    }
   }
   
   $content = wordwrap($content, 70, "\n", true);
@@ -380,9 +388,13 @@ function encode_mail_header($str)
   {
     return $str;
   }
+  
   // Replace every high ascii, control =, ? and _ characters
-  $str = preg_replace('/([\000-\011\013\014\016-\037\075\077\137\177-\377])/e',
-                  "'='.sprintf('%02X', ord('\\1'))", $str);
+  $str = preg_replace_callback(
+    '/([\000-\011\013\014\016-\037\075\077\137\177-\377])/',
+    function($m) { return '='.sprintf('%02X', ord($m[1])); },
+    $str
+  );
 
   // Replace every spaces to _ (more readable than =20)
   $str = str_replace(" ", "_", $str);

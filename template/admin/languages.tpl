@@ -17,8 +17,8 @@
       <th></th>
     </tr>
     <tr>
-      <td><input type="text" name="id" size="15" value="{$NEW_LANG.id}"></td>
-      <td><input type="text" name="name" size="20" value="{$NEW_LANG.name}"></td>
+      <td><input type="text" name="id" size="15" value="{if isset($NEW_LANG)}{$NEW_LANG.id}{/if}"></td>
+      <td><input type="text" name="name" size="20" value="{$NEW_LANG.name|default:''}"></td>
       <td>
         <input type="file" name="flag">
         <input type="hidden" name="MAX_FILE_SIZE" value="10240">
@@ -27,12 +27,12 @@
         <select name="ref_id">
           <option value="" {if !isset($NEW_LANG.ref_id)}selected="selected"{/if}>(default)</option>
         {foreach from=$CONF.all_languages item=lang}
-          <option value="{$lang.id}" {if $NEW_LANG.ref_id == $lang.id}selected="selected"{/if}>{$lang.name}</option>
+          <option value="{$lang.id}" {if isset($NEW_LANG) and $NEW_LANG.ref_id == $lang.id}selected="selected"{/if}>{$lang.name}</option>
         {/foreach}
         </select>
       </td>
       <td><input type="text" name="rank" size="2" value="{if isset($NEW_LANG.rank)}{$NEW_LANG.rank}{else}1{/if}"></td>
-      <td><input type="text" name="category_id" class="category" value="{$NEW_LANG.category_id}"></td>
+      <td><input type="text" name="category_id" class="category" value="{$NEW_LANG.category_id|default:''}"></td>
       <td><input type="submit" name="add_language" class="blue" value="Add"></td>
     </tr>
   </table>
@@ -118,7 +118,7 @@
         <td class="actions">
           <a href="#" class="expand" data="{$row.id}" title="Edit this language"><img src="template/images/page_white_edit.png" alt="edit"></a>
           <a href="{$row.make_stats_uri}" title="Refresh stats"><img src="template/images/arrow_refresh.png"></a>
-        {if $row.delete_uri}
+        {if isset($row.delete_uri)}
           <a href="{$row.delete_uri}" title="Delete this language" onclick="return confirm('Are you sure?');"><img src="template/images/cross.png" alt="[x]"></a>
         {else}
           <span style="display:inline-block;margin-left:5px;width:16px;">&nbsp;</span>

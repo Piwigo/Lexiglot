@@ -28,7 +28,14 @@ defined('LEXIGLOT_PATH') or die('Hacking attempt!');
 // FOREACH COMMIT
 foreach ($_ROWS as $commit_project => $project_content)
 {
+  $t0 = get_moment();
+
+  if (!include_svn_or_git($conf['all_projects'][$commit_project]))
+  {
+    continue;
+  }
   svn_update($conf['local_dir'].$commit_project, $conf['all_projects'][$commit_project]);
+  lexiglot_writelog(get_elapsed_time($t0, get_moment()).' to svnupdate '.$commit_project);
   
   foreach ($project_content as $commit_language => $commit_content)
   {
@@ -105,6 +112,8 @@ foreach ($_ROWS as $commit_project => $project_content)
     
     $template->append('DATA', $commit);
   }
+
+  lexiglot_writelog(get_elapsed_time($t0, get_moment()).' to fully handle '.$commit_project);
 }
 
 

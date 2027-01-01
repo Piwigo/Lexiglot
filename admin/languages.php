@@ -412,7 +412,14 @@ SELECT id, name
   WHERE type = "language"
 ;';
 $categories = hash_from_query($query, 'id');
-$categories_json = implode(',', array_map(create_function('$row', 'return \'{id: "\'.$row["id"].\'", name: "\'.$row["name"].\'"}\';'), $categories));
+
+$categories_json = implode(',', array_map(
+  fn($row) => json_encode(
+    array('id' => (string)$row['id'], 'name' => $row['name']),
+    JSON_HEX_TAG | JSON_HEX_AMP
+  ),
+  $categories
+));
 
 
 // +-----------------------------------------------------------------------+

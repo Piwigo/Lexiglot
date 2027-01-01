@@ -28,6 +28,7 @@ define('LEXIGLOT_PATH', './');
 define('IN_AJAX', 1);
 include(LEXIGLOT_PATH . 'include/common.inc.php');
 
+file_put_contents('/tmp/lexiglot_ajax.log', var_export($_POST, true), FILE_APPEND);
 
 if (!isset($_POST['action']))
 {
@@ -37,6 +38,59 @@ if (!isset($_POST['action']))
 if (!verify_ephemeral_key(@$_POST['key']))
 {
   close_ajax('error', 'Invalid/expired form key');
+}
+
+if (isset($_POST['project']) and !array_key_exists($_POST['project'], $conf['all_projects']))
+{
+  close_ajax('error', 'Invalid user input');
+}
+
+if (isset($_POST['language']) and !array_key_exists($_POST['language'], $conf['all_languages']) )
+{
+  close_ajax('error', 'Invalid user input.');
+}
+
+if (isset($_POST['file']))
+{
+  if (!isset($_POST['project']))
+  {
+    close_ajax('error', 'Invalid user input: file');
+  }
+
+  $files = explode(',', $conf['all_projects'][ $_POST['project'] ]['files']);
+
+  if (!in_array($_POST['file'], $files))
+  {
+    close_ajax('error', 'Invalid user input: file');
+  }
+}
+
+if (isset($_POST['row_name']))
+{
+  if (!isset($_POST['project']) or !isset($_POST['language']) or !isset($_POST['file']))
+  {
+    close_ajax('error', 'Missing user input');
+  }
+
+  $query = '
+SELECT
+    DISTINCT(row_name)
+  FROM '.ROWS_TABLE.'
+  WHERE project = "'.mres($_POST['project']).'"
+    AND file_name = "'.mres($_POST['file']).'"
+;';
+  $result = $db->query($query);
+
+  $row_names = array();
+  while ($entry = $result->fetch_assoc())
+  {
+    $row_names[$entry['row_name']] = 1;
+  }
+
+  if (!isset($row_names[ $_POST['row_name'] ]))
+  {
+    close_ajax('error', 'Invalid user input: row_name');
+  }
 }
 
 switch ($_POST['action'])
@@ -187,6 +241,10 @@ SELECT
 
 function close_ajax($errcode, $data=null)
 {
+  if ('error' == $errcode)
+  {
+    http_response_code(400);
+  }
   echo json_encode(array('errcode'=>$errcode, 'data'=>$data));
   exit;
 }

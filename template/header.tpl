@@ -2,8 +2,9 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8"/>
-  <title>{if $WINDOW_TITLE}{$WINDOW_TITLE} | {/if}{$CONF.install_name|strip_tags}</title>
-  
+  <meta name="robots" content="noindex, nofollow">
+  <title>{if isset($WINDOW_TITLE) and $WINDOW_TITLE}{$WINDOW_TITLE} | {/if}{$CONF.install_name|strip_tags}</title>
+
   {strip}
   {combine_css path="template/css/style.css" rank=1}
   {combine_css path="template/js/jquery.ui/jquery.ui.custom.css" rank=100}
@@ -16,7 +17,7 @@
 
 <body>
 
-{if not $NO_HEADER}
+{if !isset($NO_HEADER) or not $NO_HEADER}
 <div id="the_header">
   <div id="login"><div>
   {if $USER.STATUS == 'guest'}
@@ -33,7 +34,7 @@
   
   <div id="title">
     <a href="index.php">{$CONF.install_name}</a>
-    {if $PAGE_TITLE} | <a href="{$GET_URL_STRING}"><i>{$PAGE_TITLE}</i></a>{/if}
+    {if isset($PAGE_TITLE)} | <a href="{if isset($GET_URL_STRING)}{$GET_URL_STRING}{/if}"><i>{$PAGE_TITLE}</i></a>{/if}
   </div>
 </div><!-- the_header -->
 {/if}

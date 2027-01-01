@@ -32,12 +32,14 @@ $template->block_html_style(array(), '#the_page { margin-top:20px; width:580px; 
 // language
 if ( !isset($_GET['language']) or !array_key_exists($_GET['language'], $conf['all_languages']) )
 {
+  http_response_code(404);
   array_push($page['errors'], 'Undefined or unknown language. <a class="floating_link" href="javascript:window.close();">Close</a>');
   $template->close('messages');
 }
 // project
 if ( !isset($_GET['project']) or !array_key_exists($_GET['project'], $conf['all_projects']) )
 {
+  http_response_code(404);
   array_push($page['errors'], 'Undefined or unknown project. <a class="floating_link" href="javascript:window.close();">Close</a>');
   $template->close('messages');
 }

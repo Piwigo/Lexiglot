@@ -22,6 +22,19 @@
 define('LEXIGLOT_PATH', './');
 include(LEXIGLOT_PATH . 'include/common.inc.php');
 
+if (isset($_GET['project']) and !array_key_exists($_GET['project'], $conf['all_projects']))
+{
+  http_response_code(404);
+  array_push($page['errors'], 'Invalid user input');
+  $template->close('messages');
+}
+
+if (isset($_GET['language']) and !array_key_exists($_GET['language'], $conf['all_languages']) )
+{
+  http_response_code(404);
+  array_push($page['errors'], 'Invalid user input.');
+  $template->close('messages');
+}
 
 // +-----------------------------------------------------------------------+
 // |                         SEND REQUEST FOR NEW LANGUAGE
@@ -93,6 +106,13 @@ Here is his message :<br>
 // +-----------------------------------------------------------------------+
 else if (isset($_POST['save_talk']))
 {
+  if (!preg_match('/^(project|language)$/', $_POST['type']))
+  {
+    http_response_code(404);
+    array_push($page['errors'], 'Invalid user input');
+    $template->close('messages');
+  }
+
   if (!verify_ephemeral_key(@$_POST['key'], '', false))
   {
     array_push($page['errors'], 'Invalid/expired form key');

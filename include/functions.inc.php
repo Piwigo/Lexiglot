@@ -25,7 +25,7 @@ include_once(LEXIGLOT_PATH . 'include/functions_mysql.inc.php');
 include_once(LEXIGLOT_PATH . 'include/functions_core.inc.php');
 include_once(LEXIGLOT_PATH . 'include/functions_user.inc.php');
 include_once(LEXIGLOT_PATH . 'include/functions_html.inc.php');
-include_once(LEXIGLOT_PATH . 'include/functions_svn.inc.php');
+// include_once(LEXIGLOT_PATH . 'include/functions_svn.inc.php');
 include_once(LEXIGLOT_PATH . 'include/functions_stats.inc.php');
 
 
@@ -613,30 +613,13 @@ function fix_magic_quotes($var = NULL, $sybase = NULL) {
 
   // if no var is specified, fix all affected superglobals
   if (!isset($var)) {
-    // if magic quotes is enabled
-    if (get_magic_quotes_gpc()) {
-      // workaround because magic_quotes does not change $_SERVER['argv']
-      $argv = isset($_SERVER['argv']) ? $_SERVER['argv'] : NULL; 
-
-      // fix all affected arrays
-      foreach (array('_ENV', '_REQUEST', '_GET', '_POST', '_COOKIE', '_SERVER') as $var) {
-        $GLOBALS[$var] = fix_magic_quotes($GLOBALS[$var], $sybase);
-      }
-
-      $_SERVER['argv'] = $argv;
-
-      // turn off magic quotes, this is so scripts which are sensitive to
-      // the setting will work correctly
-      ini_set('magic_quotes_gpc', 0);
-    }
-
     // disable magic_quotes_sybase
     if ($sybase) {
       ini_set('magic_quotes_sybase', 0);
     }
 
     // disable magic_quotes_runtime
-    @set_magic_quotes_runtime(0);
+    // @set_magic_quotes_runtime(0);
     return TRUE;
   }
 
@@ -658,4 +641,303 @@ function fix_magic_quotes($var = NULL, $sybase = NULL) {
   return $var;
 }
 
+function notify_mattermost($message)
+{
+  global $conf;
+
+  if (!isset($conf['mattermost_webhook_url']))
+  {
+    return 'ko';
+  }
+
+  $mattermost_data = array(
+    'text' => $message,
+    'channel' => $conf['mattermost_channel'],
+  );
+
+  $payload = 'payload='.json_encode($mattermost_data);
+
+  $ch = curl_init($conf['mattermost_webhook_url']);
+  curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
+  curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+  curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+
+  $result = curl_exec($ch);
+
+  return $result;
+}
+
+function pwg_geoip_info($ip)
+{
+  $geolocation = array(
+    'CountryCode' => 'XX',
+    'CountryName' => 'Unknown',
+  );
+
+  if (!filter_var($ip, FILTER_VALIDATE_IP))
+  {
+    return $geolocation;
+  }
+
+  $cmd = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) ? 'geoiplookup6' : 'geoiplookup';
+  $output = exec($cmd.' '.escapeshellarg($ip));
+
+  if (preg_match('/^[^:]+:\s*([A-Z0-9]{2}),\s*(.+)$/', $output, $matches))
+  {
+    $geolocation = array(
+      'CountryCode' => $matches[1],
+      'CountryName' => trim($matches[2]),
+    );
+  }
+
+  return $geolocation;
+}
+
+function lexiglot_writelog($line)
+{
+  $log_filepath = '/log/lexiglot/'.date('Y/m/Ymd').'_lexiglot.log';
+
+  if (!is_dir(dirname($log_filepath)))
+  {
+    @mkdir(dirname($log_filepath), 0777, true);
+    // the permission in mkdir doesn't seem to always work
+    @chmod(dirname($log_filepath), 0777);
+  }
+
+  $geo = pwg_geoip_info($_SERVER['REMOTE_ADDR']);
+  $country_code = $geo['CountryCode'];
+  $country_name = $geo['CountryName'];
+
+  $log_line = '['.date('c').']';
+  $log_line.= ' ip='.$_SERVER['REMOTE_ADDR'];
+  $log_line.= ' country='.$country_code.'/'.$country_name;
+
+  $log_line.= ' '.$line;
+  $log_line.= "\n";
+
+  @file_put_contents($log_filepath, $log_line, FILE_APPEND);
+}
+
+/**
+ * returns a float value coresponding to the number of seconds since
+ * the unix epoch (1st January 1970) and the microseconds are precised
+ * e.g. 1052343429.89276600
+ *
+ * @return float
+ */
+function get_moment()
+{
+  return microtime(true);
+}
+
+/**
+ * returns the number of seconds (with 3 decimals precision)
+ * between the start time and the end time given
+ *
+ * @param float $start
+ * @param float $end
+ * @return string "$TIME s"
+ */
+function get_elapsed_time($start, $end)
+{
+  return number_format($end - $start, 3, '.', ' ').' s';
+}
+
+/**
+ * returns the absolute url to the root of PWG
+ * @param boolean with_scheme if false - does not add http://toto.com
+ */
+function get_absolute_root_url($with_scheme=true)
+{
+  global $conf;
+  // TODO - add HERE the possibility to call PWG functions from external scripts
+
+  // Support X-Forwarded-Proto header for HTTPS detection in PHP
+  if (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) and 'https' == $_SERVER['HTTP_X_FORWARDED_PROTO'])
+  {
+    $_SERVER['HTTPS'] = 'on';
+  }
+
+  $url = '';
+  if ($with_scheme)
+  {
+    $is_https = false;
+    if (isset($_SERVER['HTTPS']) &&
+      ((strtolower($_SERVER['HTTPS']) == 'on') or ($_SERVER['HTTPS'] == 1)))
+    {
+      $is_https = true;
+      $url .= 'https://';
+    }
+    else
+    {
+      $url .= 'http://';
+    }
+    if (isset($_SERVER['HTTP_X_FORWARDED_HOST']))
+    {
+      $url .= $_SERVER['HTTP_X_FORWARDED_HOST'];
+    }
+    else
+    {
+      $url .= $_SERVER['HTTP_HOST'];
+
+      $url_port = null;
+
+      if ('none' == $conf['url_port'])
+      {
+        // do nothing
+      }
+      elseif ('auto' == $conf['url_port'])
+      {
+        if ((!$is_https && $_SERVER['SERVER_PORT'] != 80) || ($is_https && $_SERVER['SERVER_PORT'] != 443))
+        {
+          $url_port = ':'.$_SERVER['SERVER_PORT'];
+        }
+      }
+      else
+      {
+        // we have a custom port
+        $url_port = ':'.$conf['url_port'];
+      }
+
+      if (!empty($url_port) and strrchr($url, ':') != $url_port)
+      {
+        $url .= $url_port;
+      }
+    }
+  }
+  $url .= cookie_path();
+  return $url;
+}
+
+/**
+ * Returns the path to use for the Piwigo cookie.
+ * If Piwigo is installed on :
+ * http://domain.org/meeting/gallery/
+ * it will return : "/meeting/gallery"
+ *
+ * @return string
+ */
+function cookie_path()
+{
+  if ( isset($_SERVER['REDIRECT_SCRIPT_NAME']) and
+       !empty($_SERVER['REDIRECT_SCRIPT_NAME']) )
+  {
+    $scr = $_SERVER['REDIRECT_SCRIPT_NAME'];
+  }
+  else if ( isset($_SERVER['REDIRECT_URL']) )
+  {
+    // mod_rewrite is activated for upper level directories. we must set the
+    // cookie to the path shown in the browser otherwise it will be discarded.
+    if
+      (
+        isset($_SERVER['PATH_INFO']) and !empty($_SERVER['PATH_INFO']) and
+        ($_SERVER['REDIRECT_URL'] !== $_SERVER['PATH_INFO']) and
+        (substr($_SERVER['REDIRECT_URL'],-strlen($_SERVER['PATH_INFO']))
+            == $_SERVER['PATH_INFO'])
+      )
+    {
+      $scr = substr($_SERVER['REDIRECT_URL'], 0,
+        strlen($_SERVER['REDIRECT_URL'])-strlen($_SERVER['PATH_INFO']));
+    }
+    else
+    {
+      $scr = $_SERVER['REDIRECT_URL'];
+    }
+  }
+  else
+  {
+    $scr = $_SERVER['SCRIPT_NAME'];
+  }
+
+  $scr = substr($scr,0,strrpos( $scr,'/'));
+
+  // add a trailing '/' if needed
+  if ((strlen($scr) == 0) or ($scr[strlen($scr)-1] !== '/'))
+  {
+    $scr .= '/';
+  }
+
+  if ( substr(LEXIGLOT_PATH,0,3)=='../')
+  { // this is maybe a plugin inside pwg directory
+    // TODO - what if it is an external script outside PWG ?
+    $scr = $scr.PHPWG_ROOT_PATH;
+    while (1)
+    {
+      $new = preg_replace('#[^/]+/\.\.(/|$)#', '', $scr);
+      if ($new==$scr)
+      {
+        break;
+      }
+      $scr=$new;
+    }
+  }
+  return $scr;
+}
+
+/**
+ * returns true if the url is absolute (begins with http)
+ *
+ * @param string $url
+ * @returns boolean
+ */
+function url_is_remote($url)
+{
+  if ( strncmp($url, 'http://', 7)==0
+    or strncmp($url, 'https://', 8)==0 )
+  {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Embellish the url argument
+ *
+ * @param $url
+ * @return $url embellished
+ */
+function embellish_url($url)
+{
+  $url = str_replace('/./', '/', $url);
+  while ( ($dotdot = strpos($url, '/../', 1) ) !== false )
+  {
+    $before = strrpos($url, '/', -(strlen($url)-$dotdot+1) );
+    if ($before !== false)
+    {
+      $url = substr_replace($url, '', $before, $dotdot-$before+3);
+    }
+    else
+      break;
+  }
+  return $url;
+}
+
+/**
+ * returns a prefix for each url link on displayed page
+ * and return an empty string for current path
+ * @return string
+ */
+function get_root_url()
+{
+  global $page;
+  if ( ($root_url = @$page['root_path']) == null )
+  {// TODO - add HERE the possibility to call PWG functions from external scripts
+    $root_url = LEXIGLOT_PATH;
+    if ( strncmp($root_url, './', 2) == 0 )
+    {
+      return substr($root_url, 2);
+    }
+  }
+  return $root_url;
+}
+
+function trigger_change($event, $data=null)
+{
+  return $data;
+}
+
+function trigger_notify($event)
+{
+  return;
+}
 ?>

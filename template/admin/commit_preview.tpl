@@ -57,15 +57,15 @@
   {if $commit_config.delete_obsolete}
     <input type="hidden" name="delete_obsolete" value="1">
   {/if}
-  {if $commit_config.filters.project}
+  {if isset($commit_config.filters.project)}
     <input type="hidden" name="filter_project" value="1">
     <input type="hidden" name="project_id" value="{$commit_config.filters.project}">
   {/if}
-  {if $commit_config.filters.language}
+  {if isset($commit_config.filters.language)}
     <input type="hidden" name="filter_language" value="1">
     <input type="hidden" name="language_id" value="{$commit_config.filters.language}">
   {/if}
-  {if $commit_config.filters.user}
+  {if isset($commit_config.filters.user)}
     <input type="hidden" name="filter_user" value="1">
     <input type="hidden" name="user_id" value="{$commit_config.filters.user}">
   {/if}

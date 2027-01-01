@@ -51,7 +51,7 @@
 </div>
 {/if}
 
-{if $PROGRESS_BAR}
+{if isset($PROGRESS_BAR)}
   {ui_message type="highlight" icon="signal" content="<b>Project progression :</b> "|cat:$PROGRESS_BAR}
 {/if}
 
@@ -77,7 +77,7 @@ $(".add a").click(function() {
 });
 {/literal}{/footer_script}
 
-{if $MAKE_STATS_KEY}
+{if isset($MAKE_STATS_KEY)}
   {footer_script}{literal}
   $.ajax({
     type: "POST",

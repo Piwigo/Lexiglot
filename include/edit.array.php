@@ -236,6 +236,7 @@ $template->assign('SEARCH', array_merge(
   ));
 
 // strings list
+$template->assign('DIFFS', array());
 $i = 1;
 foreach ($_DIFFS as $key => $row)
 {

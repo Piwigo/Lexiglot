@@ -20,6 +20,13 @@
 // +-----------------------------------------------------------------------+
 
 define('LEXIGLOT_PATH', './');
+
+if (isset($_GET['user_id']) and !preg_match('/^\d+$/', $_GET['user_id']))
+{
+  http_response_code(500);
+  die('Error');
+}
+
 include(LEXIGLOT_PATH . 'include/common.inc.php');
 
 if ( ( isset($_POST['send_message']) or isset($_POST['save_profile']) ) and !verify_ephemeral_key(@$_POST['key']) )
@@ -28,6 +35,12 @@ if ( ( isset($_POST['send_message']) or isset($_POST['save_profile']) ) and !ver
   $template->close('messages');
 }
 
+if (isset($_POST['email_privacy']) and !preg_match('/^(public|private|hidden)$/', $_POST['email_privacy']))
+{
+  http_response_code(404);
+  array_push($page['errors'], 'Invalid user input. <a href="javascript:history.back();">Go Back</a>.');
+  $template->close('messages');
+}
 
 // +-----------------------------------------------------------------------+
 // |                         SEND MESSAGE
@@ -130,7 +143,10 @@ DELETE FROM '.USER_LANGUAGES_TABLE.'
     $inserts = array();
     foreach ($_POST['my_languages'] as $l)
     {
-      array_push($inserts, array('user_id'=>$user['id'], 'language'=>$l, 'type'=>'my'));
+      if (array_key_exists($l, $conf['all_languages']))
+      {
+        array_push($inserts, array('user_id'=>$user['id'], 'language'=>$l, 'type'=>'my'));
+      }
     }
     
     mass_inserts(
@@ -211,6 +227,15 @@ if ( isset($_GET['user_id']) )
       'WINDOW_TITLE' => $local_user['username'],
       'PAGE_TITLE' => $local_user['username'],
       ));
+  }
+
+  if (is_admin())
+  {
+    $template->assign(
+      array(
+        'IS_ADMIN' => true,
+      )
+    );
   }
 }
 else if (!is_guest())

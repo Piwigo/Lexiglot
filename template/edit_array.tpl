@@ -101,7 +101,7 @@
 </form>
 
 
-{if count($_DIFFS)>0}
+{if count($DIFFS)>0}
 <table class="legend">
   <tr>
     <td><span>&nbsp;</span> Up-to-date strings</td>

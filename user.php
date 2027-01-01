@@ -54,6 +54,7 @@ if (isset($_POST['login']))
 // +-----------------------------------------------------------------------+
 // |                        RESET PASSWORD
 // +-----------------------------------------------------------------------+
+/*
 else if (isset($_POST['reset_password']))
 {
   // search user_id
@@ -101,7 +102,7 @@ This is an automated email, please do not answer !';
     
     if (send_mail($_POST['email'], $subject, $content, $args))
     {
-      array_push($page['infos'], 'A new password has been sended to your email adress, once logged you can modify it from your profile page.');
+      array_push($page['infos'], 'A new password has been sent to your email adress, once logged you can modify it from your profile page.');
     }
     else
     {
@@ -112,6 +113,7 @@ This is an automated email, please do not answer !';
     $_GET['login'] = true;
   }
 }
+*/
 
 // +-----------------------------------------------------------------------+
 // |                         PERFORM REGISTER
@@ -131,7 +133,6 @@ else if (isset($_POST['register']))
     redirect('profile.php?new');
   }
 }
-
 
 // +-----------------------------------------------------------------------+
 // |                         LOGIN FORM

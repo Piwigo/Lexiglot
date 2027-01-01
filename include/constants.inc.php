@@ -23,7 +23,6 @@ defined('LEXIGLOT_PATH') or die('Hacking attempt!');
 
 // folders
 define('TEMPLATE_PATH', LEXIGLOT_PATH . 'template/');
-define('DATA_LOCATION', LEXIGLOT_PATH . '_data/');
-define('TRASH_LOCATION', DATA_LOCATION . 'Trash/');
-
+define('DATA_LOCATION', LEXIGLOT_PATH . $conf['data_location']);
+defined('PWG_COMBINED_DIR') or define('PWG_COMBINED_DIR', $conf['data_location'].'combined/');
 ?>

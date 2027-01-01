@@ -492,10 +492,16 @@ SELECT
 ;';
   $row = $db->query($query)->fetch_assoc();
   $db->query('SET names utf8;');
-  
+
   if ($row['password'] == $conf['pass_convert']($password))
   {
     log_user($row['id'], $remember_me);
+
+    $geo = pwg_geoip_info($_SERVER['REMOTE_ADDR']);
+    $country_code = $geo['CountryCode'];
+    $country_name = $geo['CountryName'];
+    notify_mattermost('[lexiglot] user #'.$row['id'].' ('.$username.') logged in successfully, IP='.$_SERVER['REMOTE_ADDR'].' country='.$country_code.'/'.$country_name);
+
     return true;
   }
   
@@ -686,8 +692,15 @@ function register_user($login, $password, $mail_address)
       USERS_TABLE,
       array_combine($insert_names, $insert_values)
       );
-    
-    create_user_infos($db->insert_id, 'visitor');
+
+    $user_id = $db->insert_id;
+
+    create_user_infos($user_id, 'visitor');
+
+    $geo = pwg_geoip_info($_SERVER['REMOTE_ADDR']);
+    $country_code = $geo['CountryCode'];
+    $country_name = $geo['CountryName'];
+    notify_mattermost('[lexiglot] user #'.$user_id.' ('.mres($login).') registered successfully, IP='.$_SERVER['REMOTE_ADDR'].' country='.$country_code.'/'.$country_name);
   }
 
   return $errors;
@@ -712,7 +725,9 @@ SELECT
 ;';
   $to = hash_from_query($query);
   
-  array_walk($to, create_function('&$k,$v', '$k=format_email($k["email"],$k["username"]);'));
+  array_walk($to, function(&$user) {
+    $user = format_email($user['email'], $user['username']);
+  });
 
   return implode(',', $to);
 }

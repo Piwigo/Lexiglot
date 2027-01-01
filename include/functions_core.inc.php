@@ -45,7 +45,7 @@ function load_language($project, $language, $filename, $row_name=null)
   }
   
   $out = array_merge($file, $db);
-  uasort($out, create_function('&$a,&$b', 'return strcmp($a["row_name"], $b["row_name"]);'));
+  uasort($out, fn($a, $b) => strcmp($a['row_name'], $b['row_name']));
   
   return $out;
 }
@@ -73,6 +73,7 @@ function load_language_file($project, $language, $filename)
   {
     eval($conf['exec_before_file']);
     $file = preg_replace('#<\?php#', null, $file, 1); // remove first php open tag
+    // echo __FUNCTION__.' file '.$conf['local_dir'].$project.'/'.$language.'/'.$filename.'<br>';
     
     @eval($file); 
   }
@@ -94,7 +95,7 @@ function load_language_file($project, $language, $filename)
   
   if (empty($out))
   {
-    $out = array_map(create_function('&$v', 'clean_eol($v["row_value"]);return $v;'), $out);
+    $out = array_map(function($v) { clean_eol($v['row_value']); return $v; }, $out);
   }
   
   return $out;
@@ -552,7 +553,7 @@ function get_fulltext_words($needle)
   $str = preg_replace('#[\&\#\"\{\(\[\-\|\_\\\@\)\]\+\=\}\*\,\?\;\.\:\/\!]#', ' ', $needle);
   $str = preg_replace('#[\s]+#',' ', $str);
   $words = explode(' ', $str);
-  $words = array_filter($words, create_function('$v', 'return !empty($val);'));
+  $words = array_values(array_filter($words, fn($v) => $v !== ''));
   return $words;
 }
 
@@ -592,6 +593,34 @@ function generate_commit_message($commit)
       ),
     $conf['commit_message'][ $commit['is_new']?'add':'edit' ]
     );
+}
+
+function include_svn_or_git($project_info)
+{
+  global $page;
+
+  $svn_type = preg_match('/^git@/', $project_info['svn_url']) ? 'git' : 'svn';
+
+  if (defined('SVN_COMMANDS_LOADED'))
+  {
+    if (SVN_COMMANDS_LOADED != $svn_type)
+    {
+      // we must skip this project
+      array_push(
+        $page['warnings'],
+        'project '.$project_info['id'].' is svn_type='.$svn_type.', while '.SVN_COMMANDS_LOADED.' is already loaded (and in conflict). Project skipped for now.'
+      );
+      return false;
+      @$page['projects_skipped'][ $project_info['id'] ] = 1;
+    }
+  }
+  else
+  {
+    define('SVN_COMMANDS_LOADED', $svn_type);
+    include_once(LEXIGLOT_PATH . 'include/functions_'.SVN_COMMANDS_LOADED.'.inc.php');
+  }
+
+  return true;
 }
 
 ?>

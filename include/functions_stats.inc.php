@@ -52,7 +52,7 @@ function make_stats($project, $language, $save=true)
       $_LANG =         load_language($project, $language, $file);
       
       // for plain texts
-      if (is_plain_file($file))
+      if (is_plain_file($file) and file_exists($file))
       {
         $src_lenght = substr_count($_LANG_default[$file]['row_value'], $conf['eol'])+1;
         $total+= $src_lenght;

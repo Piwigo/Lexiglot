@@ -22,20 +22,20 @@
   
   {/strip}<li>
     <a href="{$row.URL}">{strip}
-      {$row.NAME} {$row.FLAG}
+      {$row.NAME} {$row.FLAG|default:''}
       {$row.PROGRESS_BAR}
     {/strip}</a>
   </li>
 {/foreach}
 
-{if $PROJECT_NOT_TRANSLATED}
+{if isset($PROJECT_NOT_TRANSLATED)}
   <li class="add">
     <b>{$PROJECT_NOT_TRANSLATED} project(s) not translated</b> <a href="#"><img src="template/images/bullet_add.png" alt="+"> Translate another project</a>
   </li>
 {/if}
 </ul>
 
-{if $PROJECT_NOT_TRANSLATED}
+{if isset($PROJECT_NOT_TRANSLATED)}
 <div id="dialog-form" title="Translate another project" style="display:none;">
   {ui_message type="highlight" icon="info" content="You can only add projects you have permission to translate."}
   <form action="{$SELF_URL}" method="post" style="text-align:center;">

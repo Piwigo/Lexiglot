@@ -44,6 +44,11 @@ defined('LEXIGLOT_PATH') or die('Hacking attempt!');
 // FOREACH COMMIT
 foreach ($_ROWS as $commit_project => $project_content)
 {
+  if (!include_svn_or_git($conf['all_projects'][$commit_project]))
+  {
+    continue;
+  }
+
   foreach ($project_content as $commit_language => $commit_content)
   {
     // commit infos
@@ -264,6 +269,10 @@ foreach ($_ROWS as $commit_project => $project_content)
     
     // users
     $commit['users'] = array_unique($commit['users']);
+    if ( ($i = array_search('10234', $commit['users'])) !== false)
+    { // the username of this user crashes the SVN client
+      unset($commit['users'][$i]);
+    }
     array_walk($commit['users'], 'print_username');
     
     
@@ -317,7 +326,7 @@ VALUES (
   NOW(),
   \''.$db->real_escape_string($commit['message']).'\',
   \''.$db->real_escape_string($svn_result['msg']).'\',
-  '.$commit['is_new'].'
+  '.($commit['is_new'] ? 1 : 0).'
 );';
           $db->query($query);
 

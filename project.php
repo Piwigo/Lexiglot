@@ -28,11 +28,14 @@ include(LEXIGLOT_PATH . 'include/common.inc.php');
 // +-----------------------------------------------------------------------+
 if ( !isset($_GET['project']) or !array_key_exists($_GET['project'], $conf['all_projects']) )
 {
+  http_response_code(404);
   array_push($page['errors'], 'Undefined or unknown project. <a href="'.get_home_url().'">Go Back</a>');
   $template->close('messages');
 }
 
 $page['project'] = $_GET['project'];
+
+include_svn_or_git($conf['all_projects'][ $page['project'] ]);
 
 // page title
 $template->assign(array(
@@ -71,6 +74,7 @@ if (isset($_POST['add_language']))
 {
   if ( $_POST['language'] == '-1' or !array_key_exists($_POST['language'], $conf['all_languages']) )
   {
+    http_response_code(404);
     array_push($page['errors'], 'Undefined or unknown language.');
   }
   else if ( !$conf['user_can_add_language'] or !is_translator($_POST['language'], $page['project']) )

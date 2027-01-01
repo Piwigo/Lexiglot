@@ -27,6 +27,7 @@ include(LEXIGLOT_PATH . 'admin/include/functions.inc.php');
 // check rights
 if ( !is_manager() and !is_admin() )
 {
+  http_response_code(403);
   array_push($page['errors'], 'Your are not allowed to view this page. <a href="user.php?login">Login</a>.');
   $template->close('messages');
 }

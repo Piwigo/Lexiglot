@@ -28,12 +28,14 @@ include(LEXIGLOT_PATH . 'include/common.inc.php');
 // language
 if ( !isset($_GET['language']) or !array_key_exists($_GET['language'], $conf['all_languages']) )
 {
+  http_response_code(404);
   array_push($page['errors'], 'Undefined or unknown language. <a href="javascript:history.back();">Go Back</a>.');
   $template->close('messages');
 }
 // project
 if ( !isset($_GET['project']) or !array_key_exists($_GET['project'], $conf['all_projects']) )
 {
+  http_response_code(404);
   array_push($page['errors'], 'Undefined or unknown project. <a href="javascript:history.back();">Go Back</a>.');
   $template->close('messages');
 }
@@ -47,9 +49,18 @@ $page['files'] = explode(',', $conf['all_projects'][ $page['project'] ]['files']
 // |                         PAGE OPTIONS 2 (optionals)
 // +-----------------------------------------------------------------------+
 // file
-if ( isset($_GET['file']) and in_array($_GET['file'], $page['files']) )
+if (isset($_GET['file']))
 {
-  $page['file'] = $_GET['file'];
+  if (in_array($_GET['file'], $page['files']))
+  {
+    $page['file'] = $_GET['file'];
+  }
+  else
+  {
+    http_response_code(404);
+    array_push($page['errors'], 'unknown file. <a href="javascript:history.back();">Go Back</a>.');
+    $template->close('messages');
+  }
 }
 else
 {
@@ -65,14 +76,31 @@ else
   $page['mode'] = 'array';
 }
 // display
-if ( isset($_GET['display']) and in_array($_GET['display'], array('all','missing','translated')) )
+if (isset($_GET['display']))
 {
-  $page['display'] = $_GET['display'];
+  if (in_array($_GET['display'], array('all','missing','translated')))
+  {
+    $page['display'] = $_GET['display'];
+  }
+  else
+  {
+    http_response_code(404);
+    array_push($page['errors'], 'unknown display. <a href="javascript:history.back();">Go Back</a>.');
+    $template->close('messages');
+  }
 }
 else
 {
   $page['display'] = ( is_guest() || is_visitor() || is_default_language($page['language']) ) ? 'all' : 'missing';
 }
+
+if (isset($_GET['ref']) and !isset($conf['all_languages'][ $_GET['ref'] ]))
+{
+  http_response_code(404);
+  array_push($page['errors'], 'invalid ref language. <a href="javascript:history.back();">Go Back</a>.');
+  $template->close('messages');
+} 
+
 // reference
 if ( 
   isset($_GET['ref']) 
@@ -135,6 +163,13 @@ $_LANG =         load_language($page['project'], $page['language'], $page['file'
 // +-----------------------------------------------------------------------+
 // |                         SEND NOTIFICATION
 // +-----------------------------------------------------------------------+
+if (isset($_POST['user_id']) and $_POST['user_id'] != '-1' and !preg_match('/^\d+$/', $_POST['user_id']))
+{
+  http_response_code(404);
+  array_push($page['errors'], 'invalid user. <a href="javascript:history.back();">Go Back</a>.');
+  $template->close('messages');
+}
+
 if ( isset($_POST['send_notification']) and $_POST['user_id'] != '-1' )
 {
   if (!verify_ephemeral_key(@$_POST['key']))
@@ -162,18 +197,18 @@ SELECT
     $subject = '['.strip_tags($conf['install_name']).'] '.$user['username'].' notifies you about the translation of '.get_project_name($page['project']).' in '.get_language_name($page['language']);
 
     $content = '
-Hi '.$to['username'].',<br>
-You receive this mail because you are registered as translator on <a href="'.get_absolute_home_url().'">'.strip_tags($conf['install_name']).'</a>.<br>
-<br>
-'.$user['username'].' notifies you about the translation of <b>'.get_project_name($page['project']).'</b> in <b>'.get_language_name($page['language']).'</b> :<br>
-<a href="'.$current_url.'">'.$current_url.'</a><br>
-<br>';
+Hi '.$to['username'].',
+
+You receive this mail because you are registered as translator on '.strip_tags($conf['install_name']).' '.get_absolute_home_url().'
+
+'.$user['username'].' notifies you about the translation of '.get_project_name($page['project']).' in '.get_language_name($page['language']).' :
+'.str_replace('&amp;', '&', $current_url).'
+';
     if (!empty($_POST['message']))
     {
       $content.= '
-<hr>
-<h4>Message :</h4>
-'.nl2br($_POST['message']);
+---
+Message : '.$_POST['message'];
     }
 
     // add missing translations
@@ -204,11 +239,11 @@ You receive this mail because you are registered as translator on <a href="'.get
       if (count($_DIFFS))
       {
         $content.= '
-<hr>
-<h4>Missing translations :</h4>'; 
+---
+Missing translations :'; 
         foreach ($_DIFFS as $row)
         {
-          $content.= "\n".'<pre>'.$row.'</pre><br>';
+          $content.= "\n".''.$row.'';
         }
       }
     }
@@ -216,13 +251,16 @@ You receive this mail because you are registered as translator on <a href="'.get
     // send mail
     $args = array(
       'from' => format_email($user['email'], $user['username']),
-      'content_format' => 'text/html',
+      'content_format' => 'text/plain',
+      'do_htmlspecialchars' => false,
       );
     if (isset($_POST['notification']))
     {
       $args['notification'] = $user['email'];
     }
-      
+     
+file_put_contents('/tmp/lexiglot_edit.log', $content."\n", FILE_APPEND);
+ 
     $result = send_mail(
       format_email($to['email'], $to['username']),
       $subject, $content, $args, 
@@ -231,7 +269,7 @@ You receive this mail because you are registered as translator on <a href="'.get
 
     if ($result)
     {
-      array_push($page['infos'], 'Mail sended to <i>'.$to['username'].'</i>');
+      array_push($page['infos'], 'Mail sent to <i>'.$to['username'].'</i>');
     }
     else
     {

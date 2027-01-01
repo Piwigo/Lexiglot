@@ -32,7 +32,7 @@ defined('LEXIGLOT_PATH') or die('Hacking attempt!');
 function svn_commit($file, $message, $info)
 {
   global $conf;
-  
+
   exec($conf['svn_path'].' commit "'.$file.'" --message "'.str_replace('"',"'",$message).'" --username '.$info['svn_user'].' --password '.$info['svn_password'].' 2>&1', $out);
   
   if (($i = array_pos('Committed revision', $out)) !== false)
@@ -77,6 +77,7 @@ function svn_checkout($server, $local, $info, $revision='HEAD')
 {
   global $conf;
   
+  echo $conf['svn_path'].' checkout "'.$server.'" "'.$local.'" --revision "'.$revision.'" --username '.$info['svn_user'].' --password '.$info['svn_password'].' 2>&1';
   exec($conf['svn_path'].' checkout "'.$server.'" "'.$local.'" --revision "'.$revision.'" --username '.$info['svn_user'].' --password '.$info['svn_password'].' 2>&1', $out);
     
   if (($i = array_pos('Checked out revision', $out)) !== false)
@@ -208,8 +209,10 @@ function svn_switch($server, $local, $info, $relocate=false)
 function svn_update($local, $info, $revision='HEAD')
 {
   global $conf;
-  
-  exec($conf['svn_path'].' update "'.$local.'" --revision "'.$revision.'" --username '.$info['svn_user'].' --password '.$info['svn_password'].' 2>&1', $out);
+
+  $command = $conf['svn_path'].' update "'.$local.'" --revision "'.$revision.'" --username '.$info['svn_user'].' --password '.$info['svn_password'].' 2>&1';
+  lexiglot_writelog('function='.__FUNCTION__.', command = '.str_replace('--password '.$info['svn_password'], '--password secret_password', $command));
+  exec($command, $out);
     
   if (($i = array_pos('Updated to revision', $out)) !== false)
   {

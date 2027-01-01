@@ -70,7 +70,7 @@ $conf['remember_me_name'] = $conf['session_prefix'].'remember_me';
 $conf['remember_me_length'] = 864000;
 
 // function to hash the user password into the database
-$conf['pass_convert'] = create_function('$s', 'return md5(SALT_KEY.$s);');
+$conf['pass_convert'] = fn($s) => md5(SALT_KEY.$s);
 
 // a php snippet to execute before include language files
 $conf['exec_before_file'] = null;
@@ -108,4 +108,11 @@ $conf['default_svn_users'] = array(
   //  ),
   );
 
+// Smarty related, see equivalent in Piwigo
+$conf['debug_template'] = false;
+$conf['compiled_template_cache_language'] = false;
+$conf['template_compile_check'] = true;
+$conf['template_force_compile'] = false;
+$conf['template_combine_files'] = true;
+$conf['data_location'] = '_data/';
 ?>

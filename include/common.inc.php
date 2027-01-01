@@ -118,7 +118,7 @@ if (isset($user['is_new']))
 
 if (!defined('IN_AJAX'))
 {
-  include_once(LEXIGLOT_PATH . 'include/template.inc.php');
+  include_once(LEXIGLOT_PATH . 'include/template.class.php');
   $template = new Template();
   
   // is the site private ?

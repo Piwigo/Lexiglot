@@ -1,6 +1,6 @@
 {if $IS_TRANSLATOR}<a class="floating_link notification" style="cursor:pointer;">Send a notification</a>{/if}
-{if $IS_TRANSLATOR and $REFERENCE_POPUP_LINK}<span class="floating_link">&nbsp;|&nbsp;</span>{/if}
-{if $REFERENCE_POPUP_LINK}<a class="floating_link" {$REFERENCE_POPUP_LINK}>View reference file</a>{/if}
+{if $IS_TRANSLATOR and isset($REFERENCE_POPUP_LINK)}<span class="floating_link">&nbsp;|&nbsp;</span>{/if}
+{if isset($REFERENCE_POPUP_LINK)}<a class="floating_link" {$REFERENCE_POPUP_LINK}>View reference file</a>{/if}
 
 <p class="legend">
   <a href="{$lex->project_url($PROJECT)}">{$lex->project_name($PROJECT)}</a>
@@ -8,7 +8,7 @@
   <a href="{$lex->language_url($LANGUAGE)}">{$lex->language_flag($LANGUAGE)} {$lex->language_name($LANGUAGE)}</a>
 </p>
 
-{if $notifications_users}
+{if isset($notifications_users)}
 <div id="dialog-form" title="Send a notification by mail" style="display:none;">
   {ui_message type="highlight" icon="info" content="You can only send mails to an admin or a translator of this language/project."}
   
@@ -82,7 +82,7 @@
   {/footer_script}
 {/if}
 
-{if count($_DIFFS) <= 30 and empty($NO_AUTORESIZE)}
+{if isset($DIFFS) and count($DIFFS) <= 30 and empty($NO_AUTORESIZE)}
   {* <!-- Can't use autoResize plugin with too many textareas (browser crashes) and incompatible with highlightTextarea --> *}
   {combine_script id="jquery.autoresize" path="template/js/jquery.autoresize.min.js" load="footer"}
 

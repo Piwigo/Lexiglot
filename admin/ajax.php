@@ -38,6 +38,17 @@ if (!isset($_POST['action']))
   close_ajax('error', 'Undefined action');
 }
 
+// if (isset($_POST['project_id']) and !preg_match('/^\d+$/', $_POST['project_id']))
+if (isset($_POST['project_id']) and  !array_key_exists($_POST['project_id'], $conf['all_projects']) )
+{
+  close_ajax('error', 'Invalid user input');
+}
+
+if (isset($_POST['language_id']) and !array_key_exists($_POST['language_id'], $conf['all_languages']))
+{
+  close_ajax('error', 'Invalid user input');
+}
+
 switch ($_POST['action'])
 {
   // GET PROJECT EDIT FORM
@@ -173,6 +184,10 @@ SELECT *
 
 function close_ajax($errcode, $data=null)
 {
+  if ('error' == $errcode)
+  {
+    http_response_code(400);
+  }
   echo json_encode(array('errcode'=>$errcode, 'data'=>$data));
   exit;
 }

@@ -28,10 +28,15 @@ define('LEXIGLOT_PATH', '../');
 define('IN_AJAX', 1);
 include(LEXIGLOT_PATH . 'include/common.inc.php');
 
-
 // specific repo
 if (!empty($_REQUEST['repo']))
 {
+  if (!preg_match('~^https?://(piwigo\.org/svn/([0-9a-zA-Z_-]+/)*|github\.com/[0-9a-zA-Z_-]+/[0-9a-zA-Z_-]+)$~', $_REQUEST['repo']))
+  {
+    http_response_code(404);
+    die('unexpected user input');
+  }
+
   $query = '
 SELECT id FROM '.PROJECTS_TABLE.'
   WHERE svn_url LIKE(\''.mres($_REQUEST['repo']).'%\')
@@ -46,6 +51,7 @@ else if (!empty($_REQUEST['auto']) && is_numeric($_REQUEST['auto']))
   $query = '
 SELECT id FROM '.PROJECTS_TABLE.'
   WHERE last_update < NOW() - INTERVAL 1 HOUR
+  ORDER BY last_update ASC
   LIMIT '.intval($_REQUEST['auto']).'
 ;';
 
@@ -55,19 +61,28 @@ SELECT id FROM '.PROJECTS_TABLE.'
 
 if (!empty($repos))
 {
+  $updated_repo_ids = array();
+
   foreach ($repos as $repo_id)
   {
+    if (!include_svn_or_git($conf['all_projects'][$repo_id]))
+    {
+      continue;
+    }
     svn_update($conf['local_dir'].$repo_id, $conf['all_projects'][$repo_id]);
-  
-    file_put_contents(LEXIGLOT_PATH . 'update.log', '[' . date('c') . '] ' . $repo_id . "\n", FILE_APPEND);
+    lexiglot_writelog('api/update.php repo='.$repo_id);  
+    $updated_repo_ids[] = $repo_id;
   }
   
-  $query = '
+  if (count($updated_repo_ids) > 0)
+  {
+    $query = '
 UPDATE '.PROJECTS_TABLE.'
   SET last_update = NOW()
-  WHERE id IN(\''.implode('\',\'', $repos).'\')
+  WHERE id IN(\''.implode('\',\'', $updated_repo_ids).'\')
 ;';
-  $db->query($query);
+    $db->query($query);
+  }
 }
 
 ?>

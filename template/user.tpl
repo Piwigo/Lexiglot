@@ -32,6 +32,8 @@
 </form>
   
 {elseif $IN_PASSWORD}
+Send us a message on our contact form. <a href="user.php?login" rel="nofollow">Log in</a>
+{*
 <form action="{$SELF_URL}" method="post">
   <p class="legend">Password reset</p>
 
@@ -53,6 +55,7 @@
     </tr>
   </table>
 </form>
+*}
   
 {elseif $IN_REGISTER}
 <form action="{$SELF_URL}" method="post">

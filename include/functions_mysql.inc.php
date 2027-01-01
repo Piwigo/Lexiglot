@@ -274,11 +274,10 @@ CREATE TABLE '.$temporary_tablename.'
 
     $db->query($query);
     mass_inserts($temporary_tablename, $all_fields, $datas);
-    
-    if ($skip_empty)
-      $func_set = create_function('$s', 'return "t1.$s = IFNULL(t2.$s, t1.$s)";');
-    else
-      $func_set = create_function('$s', 'return "t1.$s = t2.$s";');
+
+    $func_set = $skip_empty
+      ? fn($s) => "t1.$s = IFNULL(t2.$s, t1.$s)"
+      : fn($s) => "t1.$s = t2.$s";
 
     // update of table by joining with temporary table
     $query = '
@@ -291,10 +290,7 @@ UPDATE '.$tablename.' AS t1, '.$temporary_tablename.' AS t2
   WHERE '.
       implode(
         "\n    AND ",
-        array_map(
-          create_function('$s', 'return "t1.$s = t2.$s";'),
-          $dbfields['primary']
-          )
+        array_map(fn($s) => "t1.$s = t2.$s", $dbfields['primary'])
         );
     $db->query($query);
     

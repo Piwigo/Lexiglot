@@ -1,6 +1,6 @@
 {include file="messages.tpl"}
 
-{$ROW_POPUP}
+{if isset($ROW_POPUP)}{$ROW_POPUP}{/if}
 
 
 {* <!-- search rows --> *}

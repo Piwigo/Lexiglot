@@ -53,8 +53,16 @@
     </table>
   </fieldset>
 
+{* admin *}
+{if isset($IS_ADMIN) and $IS_ADMIN}
+  <fieldset class="common">
+    <legend>Administration</legend>
+    <a href="profile_password.php?user_id={$user.id}">change password</a>
+  </fieldset>
+{/if}
+
 {* <!-- registration --> *}
-{if $IS_PRIVATE and $CONF.allow_profile}
+{if isset($IS_PRIVATE) and $IS_PRIVATE and $CONF.allow_profile}
   <fieldset class="common">
     <legend>Registration</legend>
     <table class="login">
@@ -79,7 +87,7 @@
 {/if}
 
 {* <!-- preferences --> *}
-{if $IS_PRIVATE}   
+{if isset($IS_PRIVATE) and $IS_PRIVATE}   
   <fieldset class="common">
     <legend>Preferences</legend>
     <table class="login">

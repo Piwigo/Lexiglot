@@ -21,9 +21,47 @@
 
 defined('LEXIGLOT_PATH') or die('Hacking attempt!');
 
-
 $template->assign('F_ACTION', get_url_string(array('page'=>'commit'), true));
+/*
+if (!empty($_POST))
+{
+  echo '<pre>##'; print_r($_POST); echo '</pre>'; // exit();
+}
+*/
 
+if (isset($_POST['user_id']) and !preg_match('/^(-1|\d+)$/', $_POST['user_id']))
+{
+  http_response_code(404);
+  array_push($page['errors'], 'Invalid user input: user_id');
+  $template->close('messages');
+}
+
+if (isset($_POST['language']) and $_POST['language'] != '-1' and !array_key_exists($_POST['language'], $conf['all_languages']) )
+{
+  http_response_code(404);
+  array_push($page['errors'], 'Invalid language.');
+  $template->close('messages');
+}
+
+if (isset($_POST['project']) and $_POST['project'] != '-1' and array_key_exists($_POST['project'], $conf['all_projects']) )
+{
+  http_response_code(404);
+  array_push($page['errors'], 'Invalid project.');
+  $template->close('messages');
+}
+
+if (isset($_POST['exclude']))
+{
+  foreach ($_POST['exclude'] as $exclude)
+  {
+    if (!preg_match('/^[a-zA-Z0-9_]*$/', $exclude))
+    {
+      http_response_code(404);
+      array_push($page['errors'], 'Invalid user input: exclude.');
+      $template->close('messages');
+    }
+  }
+}
 
 // +-----------------------------------------------------------------------+
 // |                        GET DATAS
@@ -114,7 +152,6 @@ SELECT * FROM (
   {
     include(LEXIGLOT_PATH . 'admin/include/commit.preview.php');
   }
-
   else
   {
     include(LEXIGLOT_PATH . 'admin/include/commit.full.php');

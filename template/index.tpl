@@ -22,7 +22,7 @@
     
     {/strip}<li>
       <a href="{$row.URL}">{strip}
-        {$row.NAME} {$row.FLAG}
+        {$row.NAME} {if isset($row.FLAG)}{$row.FLAG}{/if}
         {if $row.ID == $CONF.default_language}<i>(source)</i>{/if}
         {$row.PROGRESS_BAR}
       {/strip}</a>
@@ -55,7 +55,7 @@
     
     {/strip}<li>
       <a href="{$row.URL}">{strip}
-        {$row.NAME} {$row.FLAG}
+        {$row.NAME} {if isset($row.FLAG)}{$row.FLAG}{/if}
         {$row.PROGRESS_BAR}
       {/strip}</a>
     </li>
