@@ -140,14 +140,14 @@ foreach ($_ROWS as $commit_project => $project_content)
                 $row[0]['search'] = "$".$conf['var_name']."['".str_replace("'","\'",$sub_string[0])."']['".str_replace("'","\'",$sub_string[1])."']";
               else
                 $row[0]['search'] = "$".$conf['var_name']."['".str_replace("'","\'",$key)."']";
-              $row[0]['content'] = $row[0]['search']." = '".str_replace("'","\'",$row[0]['row_value'])."';";
+              $row[0]['content'] = $row[0]['search']." = '".escape_row_value($row[0]['row_value'])."';";
               break;
             case '"':
               if ($sub_string !== false)
                 $row[0]['search'] = '$'.$conf['var_name'].'["'.str_replace('"','\"',$sub_string[0]).'"]["'.str_replace('"','\"',$sub_string[1]).'"]';
               else
                 $row[0]['search'] = '$'.$conf['var_name'].'["'.str_replace('"','\"',$key).'"]';
-              $row[0]['content'] = $row[0]['search'].' = "'.str_replace('"','\"',$row[0]['row_value']).'";';
+              $row[0]['content'] = $row[0]['search'].' = "'.escape_row_value($row[0]['row_value']).'";';
               break;
           }
           

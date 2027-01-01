@@ -179,6 +179,21 @@ function upload_flag($file, $name)
 }
 
 /**
+ * escape a translation, to write it in a language file between $conf['quote'].
+ * Backslashes must be escaped too: otherwise a translation containing \'
+ * closes the string, and what follows is executed as PHP code.
+ * @param string
+ * @return string
+ */
+function escape_row_value($value)
+{
+  global $conf;
+  
+  // variables are interpreted between double quotes
+  return addcslashes($value, '"' == $conf['quote'] ? '\\"$' : "\\'");
+}
+
+/**
  * search if the end of the line if the end of the row
  * @param string
  * @return bool
