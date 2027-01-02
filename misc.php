@@ -45,6 +45,12 @@ if (isset($_POST['request_language']))
   {
     array_push($page['errors'], 'Invalid/expired form key');
   }
+  // same rule as the display of the form
+  else if (!is_translator() or !$conf['user_can_add_language'])
+  {
+    http_response_code(403);
+    array_push($page['errors'], 'You are not allowed to request a new language.');
+  }
   else 
   {
     if (empty($_POST['language']))

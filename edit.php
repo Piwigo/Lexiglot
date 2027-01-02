@@ -176,6 +176,12 @@ if ( isset($_POST['send_notification']) and $_POST['user_id'] != '-1' )
   {
     array_push($page['errors'], 'Invalid/expired form key');
   }
+  // same rule as the display of the form
+  else if (!is_translator($page['language'], $page['project']))
+  {
+    http_response_code(403);
+    array_push($page['errors'], 'You are not allowed to send notifications for this translation.');
+  }
   else
   {
     // get user infos
@@ -259,8 +265,6 @@ Missing translations :';
       $args['notification'] = $user['email'];
     }
      
-file_put_contents('/tmp/lexiglot_edit.log', $content."\n", FILE_APPEND);
- 
     $result = send_mail(
       format_email($to['email'], $to['username']),
       $subject, $content, $args, 

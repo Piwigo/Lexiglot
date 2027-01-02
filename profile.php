@@ -35,6 +35,21 @@ if ( ( isset($_POST['send_message']) or isset($_POST['save_profile']) ) and !ver
   $template->close('messages');
 }
 
+// a guest receives a valid form key, it does not prove the user is logged in
+if ( ( isset($_POST['send_message']) or isset($_POST['save_profile']) ) and is_guest() )
+{
+  http_response_code(403);
+  array_push($page['errors'], 'You must be logged in. <a href="user.php?login">Login</a>.');
+  $template->close('messages');
+}
+
+if ( isset($_POST['send_message']) and !preg_match('/^\d+$/D', (string)@$_POST['user_id']) )
+{
+  http_response_code(404);
+  array_push($page['errors'], 'Invalid user input. <a href="javascript:history.back();">Go Back</a>.');
+  $template->close('messages');
+}
+
 if (isset($_POST['email_privacy']) and !preg_match('/^(public|private|hidden)$/', $_POST['email_privacy']))
 {
   http_response_code(404);
@@ -59,9 +74,16 @@ SELECT
   '.$conf['user_fields']['email'].' as email,
   '.$conf['user_fields']['username'].' as username
   FROM '.USERS_TABLE.'
-  WHERE '.$conf['user_fields']['id'].' = '.mres($_POST['user_id']).'
+  WHERE '.$conf['user_fields']['id'].' = '.$_POST['user_id'].'
 ;';
     $to = $db->query($query)->fetch_assoc();
+
+    if (empty($to['email']))
+    {
+      http_response_code(404);
+      array_push($page['errors'], 'This user can not receive messages. <a href="javascript:history.back();">Go Back</a>.');
+      $template->close('messages');
+    }
 
     $content = 
 $user['username'].' from '.strip_tags($conf['install_name']).' has sent you a message. You can reply to him by replying to this e-mail.
