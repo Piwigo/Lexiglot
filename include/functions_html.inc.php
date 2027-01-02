@@ -322,25 +322,13 @@ function send_mail($to, $subject, $content, $args = array(), $additional_infos=n
 
   $headers.= 'X-Mailer: Lexiglot'."\n";
   $headers.= 'MIME-Version: 1.0'."\n";
-  $headers.= 'Content-Transfer-Encoding: 8bit'."\n";
+  $headers.= 'Content-Transfer-Encoding: quoted-printable'."\n";
   $headers.= 'Content-Type: '.$args['content_format'].'; charset="utf-8"'."\n";
 
-  // content
-  if ($args['content_format'] == 'text/plain')
-  {
-    if (!isset($args['do_htmlspecialchars']))
-    {
-      $args['do_htmlspecialchars'] = true;
-    }
-
-    if ($args['do_htmlspecialchars'])
-    {
-      $content = htmlspecialchars($content);
-    }
-  }
-  
-  $content = wordwrap($content, 70, "\n", true);
-  
+  // content: quoted-printable keeps the lines short during the transfer, without
+  // cutting the links nor the multibyte characters
+  $content = preg_replace('/\r\n|\r|\n/', "\r\n", $content);
+  $content = str_replace("\r\n", "\n", quoted_printable_encode($content));
   
   // send mail
   $params = '';

@@ -258,7 +258,6 @@ Missing translations :';
     $args = array(
       'from' => format_email($user['email'], $user['username']),
       'content_format' => 'text/plain',
-      'do_htmlspecialchars' => false,
       );
     if (isset($_POST['notification']))
     {
