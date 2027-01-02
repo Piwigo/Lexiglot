@@ -249,7 +249,8 @@ function htmlspecialchars_utf8($string)
  *   - subject
  *   - content
  *   - args: function params of mail function:
- *       o from [default 'noreply@domain']
+ *       o from [default 'noreply@domain'] used as reply address, the mail is
+ *         always sent from $conf['system_email']
  *       o cc [default empty]
  *       o bcc [default empty]
  *       o notification [default empty]
@@ -285,8 +286,22 @@ function send_mail($to, $subject, $content, $args = array(), $additional_infos=n
   // subject
   $subject = encode_mail_header($subject);
 
+  // the server is not allowed to send mails for the domain of each user: always
+  // send from our own address, with the name of the author, who gets the replies
+  $system_address = trim($conf['system_email']);
+  if (preg_match('/<([^<>]+)>\s*$/', $conf['system_email'], $matches))
+  {
+    $system_address = trim($matches[1]);
+  }
+
+  $sender = $conf['system_email'];
+  if ($args['from'] != $conf['system_email'] and preg_match('/^([^<>]+)</', $args['from'], $matches))
+  {
+    $sender = trim($matches[1]).' <'.$system_address.'>';
+  }
+
   // headers
-  $headers = 'From: '.$args['from']."\n";
+  $headers = 'From: '.$sender."\n";
   $headers.= 'Reply-To: '.$args['from']."\n";
 
   if (!empty($args['cc']))
@@ -328,7 +343,14 @@ function send_mail($to, $subject, $content, $args = array(), $additional_infos=n
   
   
   // send mail
-  $result = mail($to, $subject, $content, $headers);
+  $params = '';
+  if (filter_var($system_address, FILTER_VALIDATE_EMAIL))
+  {
+    // envelope sender, instead of www-data@hostname
+    $params = '-f'.$system_address;
+  }
+
+  $result = mail($to, $subject, $content, $headers, $params);
   
   if ( $result and !empty($additional_infos) )
   {
